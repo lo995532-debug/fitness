@@ -121,6 +121,21 @@
             align-items: center;
         }
 
+        .meal-box {
+            background: #F8FAFC;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+
+        .meal-label {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
         .jump-btn {
             font-size: 0.78rem;
             color: var(--primary);
@@ -282,12 +297,13 @@
         .pet-overview-row {
             display: flex;
             justify-content: space-between;
-            align-items: center;
+            align-items: flex-start;
             padding: 8px 10px;
             background: #F7FAFC;
             border-radius: 8px;
             margin-bottom: 8px;
-            font-size: 0.85rem;
+            font-size: 0.84rem;
+            gap: 8px;
         }
 
         .calendar-header {
@@ -435,20 +451,33 @@
                 </div>
                 <input type="hidden" id="catFoodType">
             </div>
-            <div class="form-group">
-                <label>進食完成度</label>
-                <div class="chip-group" id="catAppetiteGroup">
-                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'catAppetite', false)">全吃完 (100%)</button>
-                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'catAppetite', false)">吃大半 (70%)</button>
-                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'catAppetite', true)">吃一半 (50%)</button>
-                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'catAppetite', true)">吃很少／沒吃</button>
+
+            <!-- 丸子早餐 -->
+            <div class="meal-box">
+                <div class="meal-label">🌅 早餐進食</div>
+                <div class="chip-group" id="catBreakfastAppetiteGroup">
+                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'catBreakfastAppetite', false)">全吃完 (100%)</button>
+                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'catBreakfastAppetite', false)">吃大半 (70%)</button>
+                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'catBreakfastAppetite', true)">吃一半 (50%)</button>
+                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'catBreakfastAppetite', true)">吃很少／沒吃</button>
                 </div>
-                <input type="hidden" id="catAppetite">
+                <input type="hidden" id="catBreakfastAppetite">
+                <input type="text" id="catBreakfastAmount" class="form-control" placeholder="早餐飼料量補充（選填，例如：25g＋加水）" onchange="saveAllData()">
             </div>
-            <div class="form-group">
-                <label>飼料量補充（選填）</label>
-                <input type="text" id="catFoodAmount" class="form-control" placeholder="例如：早晚各 25g + 加水" onchange="saveAllData()">
+
+            <!-- 丸子晚餐 -->
+            <div class="meal-box">
+                <div class="meal-label">🌃 晚餐進食</div>
+                <div class="chip-group" id="catDinnerAppetiteGroup">
+                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'catDinnerAppetite', false)">全吃完 (100%)</button>
+                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'catDinnerAppetite', false)">吃大半 (70%)</button>
+                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'catDinnerAppetite', true)">吃一半 (50%)</button>
+                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'catDinnerAppetite', true)">吃很少／沒吃</button>
+                </div>
+                <input type="hidden" id="catDinnerAppetite">
+                <input type="text" id="catDinnerAmount" class="form-control" placeholder="晚餐飼料量補充（選填，例如：25g＋肉泥）" onchange="saveAllData()">
             </div>
+
             <div class="form-group">
                 <label>排便狀況</label>
                 <div class="chip-group" id="catPoopGroup">
@@ -487,20 +516,33 @@
                 </div>
                 <input type="hidden" id="dogFoodType">
             </div>
-            <div class="form-group">
-                <label>進食完成度</label>
-                <div class="chip-group" id="dogAppetiteGroup">
-                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'dogAppetite', false)">全吃完 (100%)</button>
-                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'dogAppetite', false)">吃大半 (70%)</button>
-                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'dogAppetite', true)">吃一半 (50%)</button>
-                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'dogAppetite', true)">吃很少／沒吃</button>
+
+            <!-- 肉圓早餐 -->
+            <div class="meal-box">
+                <div class="meal-label">🌅 早餐進食</div>
+                <div class="chip-group" id="dogBreakfastAppetiteGroup">
+                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'dogBreakfastAppetite', false)">全吃完 (100%)</button>
+                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'dogBreakfastAppetite', false)">吃大半 (70%)</button>
+                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'dogBreakfastAppetite', true)">吃一半 (50%)</button>
+                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'dogBreakfastAppetite', true)">吃很少／沒吃</button>
                 </div>
-                <input type="hidden" id="dogAppetite">
+                <input type="hidden" id="dogBreakfastAppetite">
+                <input type="text" id="dogBreakfastAmount" class="form-control" placeholder="早餐飼料量補充（選填，例如：半杯）" onchange="saveAllData()">
             </div>
-            <div class="form-group">
-                <label>飼料量補充（選填）</label>
-                <input type="text" id="dogFoodAmount" class="form-control" placeholder="例如：早晚各一杯" onchange="saveAllData()">
+
+            <!-- 肉圓晚餐 -->
+            <div class="meal-box">
+                <div class="meal-label">🌃 晚餐進食</div>
+                <div class="chip-group" id="dogDinnerAppetiteGroup">
+                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'dogDinnerAppetite', false)">全吃完 (100%)</button>
+                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'dogDinnerAppetite', false)">吃大半 (70%)</button>
+                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'dogDinnerAppetite', true)">吃一半 (50%)</button>
+                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'dogDinnerAppetite', true)">吃很少／沒吃</button>
+                </div>
+                <input type="hidden" id="dogDinnerAppetite">
+                <input type="text" id="dogDinnerAmount" class="form-control" placeholder="晚餐飼料量補充（選填，例如：半杯）" onchange="saveAllData()">
             </div>
+
             <div class="form-group">
                 <label>排便狀況</label>
                 <div class="chip-group" id="dogPoopGroup">
@@ -706,16 +748,20 @@
             pet: {
                 cat: {
                     foodType: document.getElementById('catFoodType').value,
-                    appetite: document.getElementById('catAppetite').value,
-                    foodAmount: document.getElementById('catFoodAmount').value,
+                    breakfastAppetite: document.getElementById('catBreakfastAppetite').value,
+                    breakfastAmount: document.getElementById('catBreakfastAmount').value,
+                    dinnerAppetite: document.getElementById('catDinnerAppetite').value,
+                    dinnerAmount: document.getElementById('catDinnerAmount').value,
                     poop: document.getElementById('catPoop').value,
                     pee: document.getElementById('catPee').value,
                     note: document.getElementById('catNote').value
                 },
                 dog: {
                     foodType: document.getElementById('dogFoodType').value,
-                    appetite: document.getElementById('dogAppetite').value,
-                    foodAmount: document.getElementById('dogFoodAmount').value,
+                    breakfastAppetite: document.getElementById('dogBreakfastAppetite').value,
+                    breakfastAmount: document.getElementById('dogBreakfastAmount').value,
+                    dinnerAppetite: document.getElementById('dogDinnerAppetite').value,
+                    dinnerAmount: document.getElementById('dogDinnerAmount').value,
                     poop: document.getElementById('dogPoop').value,
                     pee: document.getElementById('dogPee').value,
                     note: document.getElementById('dogNote').value
@@ -764,16 +810,20 @@
 
         let cat = (data.pet && data.pet.cat) ? data.pet.cat : {};
         restoreChipState('catFoodTypeGroup', 'catFoodType', cat.foodType || '', true);
-        restoreChipState('catAppetiteGroup', 'catAppetite', cat.appetite || '', false);
-        document.getElementById('catFoodAmount').value = cat.foodAmount || '';
+        restoreChipState('catBreakfastAppetiteGroup', 'catBreakfastAppetite', cat.breakfastAppetite || cat.appetite || '', false);
+        document.getElementById('catBreakfastAmount').value = cat.breakfastAmount || '';
+        restoreChipState('catDinnerAppetiteGroup', 'catDinnerAppetite', cat.dinnerAppetite || '', false);
+        document.getElementById('catDinnerAmount').value = cat.dinnerAmount || cat.foodAmount || '';
         restoreChipState('catPoopGroup', 'catPoop', cat.poop || '', false);
         restoreChipState('catPeeGroup', 'catPee', cat.pee || '', false);
         document.getElementById('catNote').value = cat.note || '';
 
         let dog = (data.pet && data.pet.dog) ? data.pet.dog : {};
         restoreChipState('dogFoodTypeGroup', 'dogFoodType', dog.foodType || '', true);
-        restoreChipState('dogAppetiteGroup', 'dogAppetite', dog.appetite || '', false);
-        document.getElementById('dogFoodAmount').value = dog.foodAmount || '';
+        restoreChipState('dogBreakfastAppetiteGroup', 'dogBreakfastAppetite', dog.breakfastAppetite || dog.appetite || '', false);
+        document.getElementById('dogBreakfastAmount').value = dog.breakfastAmount || '';
+        restoreChipState('dogDinnerAppetiteGroup', 'dogDinnerAppetite', dog.dinnerAppetite || '', false);
+        document.getElementById('dogDinnerAmount').value = dog.dinnerAmount || dog.foodAmount || '';
         restoreChipState('dogPoopGroup', 'dogPoop', dog.poop || '', false);
         restoreChipState('dogPeeGroup', 'dogPee', dog.pee || '', false);
         document.getElementById('dogNote').value = dog.note || '';
@@ -889,34 +939,38 @@
         `).join('');
     }
 
+    function formatPetOverviewText(pet) {
+        let bMeal = pet.breakfastAppetite || pet.appetite || '未記';
+        let dMeal = pet.dinnerAppetite || '未記';
+        let hasMeal = Boolean(pet.breakfastAppetite || pet.appetite || pet.dinnerAppetite || pet.breakfastAmount || pet.dinnerAmount);
+        let hasToilet = Boolean(pet.poop || pet.pee);
+
+        if (!hasMeal && !hasToilet) {
+            return '<span style="color:var(--text-light);">今日尚未記錄</span>';
+        }
+        return `早:${bMeal} / 晚:${dMeal} · 便:${pet.poop || '-'} · 尿:${pet.pee || '-'}`;
+    }
+
     function renderOverviewPet() {
         let raw = localStorage.getItem(`journal_${currentDate}`);
         let data = raw ? JSON.parse(raw) : {};
         let cat = (data.pet && data.pet.cat) ? data.pet.cat : {};
         let dog = (data.pet && data.pet.dog) ? data.pet.dog : {};
 
-        let catHasData = cat.appetite || cat.poop || cat.pee || cat.foodAmount;
-        let dogHasData = dog.appetite || dog.poop || dog.pee || dog.foodAmount;
+        let catHasData = Boolean(cat.breakfastAppetite || cat.appetite || cat.dinnerAppetite || cat.poop || cat.pee || cat.breakfastAmount || cat.dinnerAmount);
+        let dogHasData = Boolean(dog.breakfastAppetite || dog.appetite || dog.dinnerAppetite || dog.poop || dog.pee || dog.breakfastAmount || dog.dinnerAmount);
 
         let jumpBtn = document.getElementById('petJumpBtn');
         jumpBtn.innerText = (!catHasData || !dogHasData) ? '去補記 ➔' : '填寫／修改 ➔';
 
-        let catSummary = catHasData
-            ? `${cat.appetite || '未記進食'} · 便:${cat.poop || '-'} · 尿:${cat.pee || '-'}`
-            : '<span style="color:var(--text-light);">今日尚未記錄</span>';
-
-        let dogSummary = dogHasData
-            ? `${dog.appetite || '未記進食'} · 便:${dog.poop || '-'} · 尿:${dog.pee || '-'}`
-            : '<span style="color:var(--text-light);">今日尚未記錄</span>';
-
         document.getElementById('overviewPetBox').innerHTML = `
             <div class="pet-overview-row">
                 <strong>🐱 丸子</strong>
-                <span>${catSummary}</span>
+                <span style="text-align:right;">${formatPetOverviewText(cat)}</span>
             </div>
             <div class="pet-overview-row" style="margin-bottom:0;">
                 <strong>🐶 肉圓</strong>
-                <span>${dogSummary}</span>
+                <span style="text-align:right;">${formatPetOverviewText(dog)}</span>
             </div>
         `;
     }
@@ -990,7 +1044,7 @@
                 let d = JSON.parse(raw);
                 if (d.mood) indicators += d.mood;
                 if (d.dreamNote || d.dreamMood) indicators += '🌙';
-                if (d.pet && ((d.pet.cat && (d.pet.cat.appetite || d.pet.cat.poop)) || (d.pet.dog && (d.pet.dog.appetite || d.pet.dog.poop)))) {
+                if (d.pet && ((d.pet.cat && (d.pet.cat.breakfastAppetite || d.pet.cat.appetite || d.pet.cat.dinnerAppetite || d.pet.cat.poop)) || (d.pet.dog && (d.pet.dog.breakfastAppetite || d.pet.dog.appetite || d.pet.dog.dinnerAppetite || d.pet.dog.poop)))) {
                     indicators += '🐾';
                 }
             }
