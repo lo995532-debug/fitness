@@ -178,6 +178,1028 @@
             height: 72px;
         }
 
+        .chip-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        .chip-btn {
+            padding: 6px 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: white;
+            font-size: 0.82rem;
+            cursor: pointer;
+            color: var(--text);
+        }
+
+        .chip-btn.selected {
+            background: var(--primary-light);
+            border-color: var(--primary);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .chip-btn.selected-warn {
+            background: var(--warning-light);
+            border-color: var(--warning);
+            color: var(--warning);
+            font-weight: 600;
+        }
+
+        .mood-options {
+            display: flex;
+            gap: 6px;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .mood-btn {
+            flex: 1;
+            padding: 8px 4px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: white;
+            font-size: 1.15rem;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .mood-btn.selected {
+            background: var(--primary-light);
+            border-color: var(--primary);
+        }
+
+        /* 單純條列式焦慮清單 */
+        .worry-item {
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--primary);
+            border-radius: 8px;
+            margin-bottom: 10px;
+            background: #fff;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .worry-item.done {
+            opacity: 0.55;
+            border-left-color: #CBD5E0;
+            text-decoration: line-through;
+            background: #F7FAFC;
+        }
+
+        .date-tag {
+            display: inline-block;
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: var(--primary-light);
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .overview-worry-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 7px 10px;
+            background: #F7FAFC;
+            border-radius: 6px;
+            margin-bottom: 6px;
+            font-size: 0.85rem;
+            gap: 8px;
+        }
+
+        .overview-worry-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .pet-overview-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 10px;
+            background: #F7FAFC;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+        }
+
+        /* 行事曆樣式 */
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+            text-align: center;
+        }
+
+        .calendar-weekday {
+            font-size: 0.75rem;
+            color: var(--text-light);
+            padding: 4px 0;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            background: #F7FAFC;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 4px;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        .calendar-day.active-day {
+            border-color: var(--primary);
+            background: #EBF4FF;
+        }
+
+        .calendar-day .day-num {
+            font-weight: 600;
+        }
+
+        .calendar-day .day-indicators {
+            display: flex;
+            justify-content: center;
+            gap: 2px;
+            font-size: 0.62rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>🌿 安心生活與照護日誌</h1>
+    <input type="date" id="currentDate" class="date-picker">
+</div>
+
+<div class="container">
+    <!-- 頁籤 1：總覽與月曆 -->
+    <div id="overviewTab" class="tab-content active">
+        <!-- 第一層：今日貓狗狀態 -->
+        <div class="card">
+            <div class="card-title">
+                <span>🐾 今日貓狗狀態速覽</span>
+                <button class="jump-btn" id="petJumpBtn" onclick="switchTab('pet')">填寫／修改 ➔</button>
+            </div>
+            <div id="overviewPetBox"></div>
+        </div>
+
+        <!-- 第二層：今日身心與夢境摘要 -->
+        <div class="card">
+            <div class="card-title">
+                <span>✨ 今日身心與夢境摘要</span>
+                <button class="jump-btn" onclick="switchTab('body')">記錄身心 ➔</button>
+            </div>
+            <div id="overviewBodyBox" style="font-size: 0.88rem; color: var(--text);"></div>
+        </div>
+
+        <!-- 第三層：焦慮事件條列總覽（無提醒催促） -->
+        <div class="card">
+            <div class="card-title">
+                <span>📦 焦慮暫存清單</span>
+                <button class="jump-btn" onclick="switchTab('worry')">新增／管理 ➔</button>
+            </div>
+            <div id="overviewWorryBox"></div>
+        </div>
+
+        <!-- 第四層：月曆與歷史回顧 -->
+        <div class="card">
+            <div class="card-title">📅 月曆與日期切換</div>
+            <div class="calendar-header">
+                <button class="btn" style="padding:4px 10px;" onclick="changeMonth(-1)">◀</button>
+                <span id="calendarMonthTitle">2026年 12月</span>
+                <button class="btn" style="padding:4px 10px;" onclick="changeMonth(1)">▶</button>
+            </div>
+            <div class="calendar-grid" id="calendarGrid"></div>
+        </div>
+    </div>
+
+    <!-- 頁籤 2：焦慮事件紀錄 -->
+    <div id="worryTab" class="tab-content">
+        <div class="card">
+            <div class="card-title">📦 記錄焦慮事件（先寫下來放著）</div>
+            <div class="form-group">
+                <label>讓你在意或焦慮的事情</label>
+                <input type="text" id="worryTitle" class="form-control" placeholder="例如：下週與總部交接流程、某項報關文件...">
+            </div>
+            <div class="form-group">
+                <label>目標日期</label>
+                <input type="date" id="worryDate" class="form-control">
+            </div>
+            <div class="form-group">
+                <label>補充備忘（選填）</label>
+                <input type="text" id="worryNote" class="form-control" placeholder="想記下的關鍵細節...">
+            </div>
+            <button class="btn btn-primary" onclick="addWorryItem()">＋ 加入焦慮清單</button>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                <span>📋 焦慮事件條列（依日期排序）</span>
+                <label style="font-size: 0.78rem; font-weight: normal; color: var(--text-light); cursor: pointer;">
+                    <input type="checkbox" id="showCompletedWorry" onchange="renderWorryList()"> 顯示已完成
+                </label>
+            </div>
+            <div id="worryListContainer"></div>
+        </div>
+    </div>
+
+    <!-- 頁籤 3：貓狗照護紀錄 -->
+    <div id="petTab" class="tab-content">
+        <!-- 貓咪卡片 -->
+        <div class="card">
+            <div class="card-title">🐱 貓咪紀錄（丸子）</div>
+            <div class="form-group">
+                <label>餵食類型（可複選）</label>
+                <div class="chip-group" id="catFoodTypeGroup">
+                    <button type="button" class="chip-btn" onclick="toggleMultiChip(this, 'catFoodType')">乾糧</button>
+                    <button type="button" class="chip-btn" onclick="toggleMultiChip(this, 'catFoodType')">泡水乾糧</button>
+                    <button type="button" class="chip-btn" onclick="toggleMultiChip(this, 'catFoodType')">主食罐／濕食</button>
+                    <button type="button" class="chip-btn" onclick="toggleMultiChip(this, 'catFoodType')">肉泥／零食</button>
+                </div>
+                <input type="hidden" id="catFoodType">
+            </div>
+            <div class="form-group">
+                <label>進食完成度</label>
+                <div class="chip-group" id="catAppetiteGroup">
+                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'catAppetite', false)">全吃完 (100%)</button>
+                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'catAppetite', false)">吃大半 (70%)</button>
+                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'catAppetite', true)">吃一半 (50%)</button>
+                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'catAppetite', true)">吃很少／沒吃</button>
+                </div>
+                <input type="hidden" id="catAppetite">
+            </div>
+            <div class="form-group">
+                <label>飼料量補充（選填）</label>
+                <input type="text" id="catFoodAmount" class="form-control" placeholder="例如：早晚各 25g + 加水" onchange="saveAllData()">
+            </div>
+            <div class="form-group">
+                <label>排便狀況</label>
+                <div class="chip-group" id="catPoopGroup">
+                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'catPoop', false)">✅ 正常成形</button>
+                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'catPoop', true)">💧 偏軟／腹瀉</button>
+                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'catPoop', true)">🪨 偏硬／乾少</button>
+                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'catPoop', true)">❌ 今日未排便</button>
+                </div>
+                <input type="hidden" id="catPoop">
+            </div>
+            <div class="form-group">
+                <label>排尿狀況</label>
+                <div class="chip-group" id="catPeeGroup">
+                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'catPee', false)">✅ 正常</button>
+                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'catPee', true)">⬆️ 偏多／頻繁</button>
+                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'catPee', true)">⬇️ 偏少／團塊小</button>
+                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'catPee', true)">⚠️ 異常（血尿／費力）</button>
+                </div>
+                <input type="hidden" id="catPee">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+                <label>貓咪觀察備註（選填）</label>
+                <input type="text" id="catNote" class="form-control" placeholder="精神、喝水或嘔吐狀況..." onchange="saveAllData()">
+            </div>
+        </div>
+
+        <!-- 狗狗卡片 -->
+        <div class="card">
+            <div class="card-title">🐶 狗狗紀錄</div>
+            <div class="form-group">
+                <label>餵食類型（可複選）</label>
+                <div class="chip-group" id="dogFoodTypeGroup">
+                    <button type="button" class="chip-btn" onclick="toggleMultiChip(this, 'dogFoodType')">乾糧</button>
+                    <button type="button" class="chip-btn" onclick="toggleMultiChip(this, 'dogFoodType')">鮮食／罐頭</button>
+                    <button type="button" class="chip-btn" onclick="toggleMultiChip(this, 'dogFoodType')">潔牙骨／零食</button>
+                </div>
+                <input type="hidden" id="dogFoodType">
+            </div>
+            <div class="form-group">
+                <label>進食完成度</label>
+                <div class="chip-group" id="dogAppetiteGroup">
+                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'dogAppetite', false)">全吃完 (100%)</button>
+                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'dogAppetite', false)">吃大半 (70%)</button>
+                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'dogAppetite', true)">吃一半 (50%)</button>
+                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'dogAppetite', true)">吃很少／沒吃</button>
+                </div>
+                <input type="hidden" id="dogAppetite">
+            </div>
+            <div class="form-group">
+                <label>飼料量補充（選填）</label>
+                <input type="text" id="dogFoodAmount" class="form-control" placeholder="例如：早晚各一杯" onchange="saveAllData()">
+            </div>
+            <div class="form-group">
+                <label>排便狀況</label>
+                <div class="chip-group" id="dogPoopGroup">
+                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'dogPoop', false)">✅ 正常成形</button>
+                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'dogPoop', true)">💧 偏軟／腹瀉</button>
+                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'dogPoop', true)">🪨 偏硬／乾少</button>
+                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'dogPoop', true)">❌ 今日未排便</button>
+                </div>
+                <input type="hidden" id="dogPoop">
+            </div>
+            <div class="form-group">
+                <label>排尿狀況</label>
+                <div class="chip-group" id="dogPeeGroup">
+                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'dogPee', false)">✅ 正常</button>
+                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'dogPee', true)">⬆️ 偏多／頻繁</button>
+                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'dogPee', true)">⬇️ 偏少／顏色深</button>
+                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'dogPee', true)">⚠️ 異常（血尿／費力）</button>
+                </div>
+                <input type="hidden" id="dogPee">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+                <label>狗狗觀察備註（選填）</label>
+                <input type="text" id="dogNote" class="form-control" placeholder="散步、精神或喝水狀況..." onchange="saveAllData()">
+            </div>
+        </div>
+    </div>
+
+    <!-- 頁籤 4：身心、夢境與備份 -->
+    <div id="bodyTab" class="tab-content">
+        <div class="card">
+            <div class="card-title">✨ 今日心情</div>
+            <div class="mood-options">
+                <button type="button" class="mood-btn" onclick="selectMood('😁', this)">😁<br><span style="font-size:0.7rem">超棒</span></button>
+                <button type="button" class="mood-btn" onclick="selectMood('🙂', this)">🙂<br><span style="font-size:0.7rem">不錯</span></button>
+                <button type="button" class="mood-btn" onclick="selectMood('😐', this)">😐<br><span style="font-size:0.7rem">平靜</span></button>
+                <button type="button" class="mood-btn" onclick="selectMood('🙁', this)">🙁<br><span style="font-size:0.7rem">低落</span></button>
+                <button type="button" class="mood-btn" onclick="selectMood('😫', this)">😫<br><span style="font-size:0.7rem">疲憊</span></button>
+            </div>
+            <input type="hidden" id="selectedMood">
+        </div>
+
+        <!-- 夢境紀錄卡片 -->
+        <div class="card">
+            <div class="card-title">🌙 夢境紀錄</div>
+            <div class="form-group">
+                <label>醒來時的夢境感受</label>
+                <div class="chip-group" id="dreamMoodGroup">
+                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'dreamMood', false)">☁️ 模糊／忘了</button>
+                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'dreamMood', false)">🌈 輕鬆愉快</button>
+                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'dreamMood', false)">🌀 奇幻複雜</button>
+                    <button type="button" class="chip-btn" onclick="selectSingleChip(this, 'dreamMood', true)">😰 緊張／惡夢</button>
+                </div>
+                <input type="hidden" id="dreamMood">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+                <label>夢境內容與片段</label>
+                <textarea id="dreamNote" class="form-control" placeholder="剛醒來還記得什麼畫面、人物或感覺？隨手記下來..." onchange="saveAllData()"></textarea>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">📏 身體與睡眠數據</div>
+            <div style="display: flex; gap: 8px;">
+                <div class="form-group" style="flex: 1;">
+                    <label>睡眠時數 (hr)</label>
+                    <input type="number" step="0.5" id="sleepHours" class="form-control" placeholder="例如：7.5" onchange="saveAllData()">
+                </div>
+                <div class="form-group" style="flex: 1;">
+                    <label>體重 (kg，選填)</label>
+                    <input type="number" step="0.1" id="weight" class="form-control" placeholder="例如：52.5" onchange="saveAllData()">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>腰圍 / 臀圍 (cm，選填)</label>
+                <div style="display: flex; gap: 8px;">
+                    <input type="number" step="0.1" id="waist" class="form-control" placeholder="腰圍" onchange="saveAllData()">
+                    <input type="number" step="0.1" id="hip" class="form-control" placeholder="臀圍" onchange="saveAllData()">
+                </div>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+                <label>事件紀錄與身體備註</label>
+                <textarea id="eventNote" class="form-control" placeholder="今天發生了什麼事、壓力來源或身體狀況..." onchange="saveAllData()"></textarea>
+            </div>
+        </div>
+
+        <!-- 資料安全備份區 -->
+        <div class="card" style="border: 1px dashed var(--primary);">
+            <div class="card-title" style="font-size:0.95rem;">🔒 資料安全備份區</div>
+            <p style="font-size:0.8rem; color: var(--text-light); margin-bottom: 12px;">備份檔會包含所有每日身心、夢境、貓狗照護紀錄，以及焦慮事件清單。</p>
+            <div style="display: flex; gap: 8px;">
+                <button type="button" onclick="exportData()" class="btn btn-primary" style="flex:1; font-size:0.85rem;">匯出備份 (JSON)</button>
+                <label class="btn" style="flex:1; background: var(--secondary); color: white; font-size:0.85rem; text-align:center; cursor:pointer;">
+                    匯入還原 (JSON)
+                    <input type="file" id="importFile" accept=".json" onchange="importData(event)" style="display: none;">
+                </label>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 底部導覽列 -->
+<div class="nav">
+    <button class="nav-item active" data-tab="overview" onclick="switchTab('overview')">🏠 總覽</button>
+    <button class="nav-item" data-tab="worry" onclick="switchTab('worry')">📦 焦慮箱</button>
+    <button class="nav-item" data-tab="pet" onclick="switchTab('pet')">🐾 貓狗</button>
+    <button class="nav-item" data-tab="body" onclick="switchTab('body')">🌙 身心與夢</button>
+</div>
+
+<script>
+    let currentDateObj = new Date();
+    let currentDate = formatDateStr(currentDateObj);
+    let currentViewYear = currentDateObj.getFullYear();
+    let currentViewMonth = currentDateObj.getMonth();
+
+    document.getElementById('currentDate').value = currentDate;
+    document.getElementById('worryDate').value = currentDate;
+
+    document.getElementById('currentDate').addEventListener('change', (e) => {
+        if (!e.target.value) return;
+        currentDate = e.target.value;
+        let parts = currentDate.split('-');
+        currentViewYear = parseInt(parts[0], 10);
+        currentViewMonth = parseInt(parts[1], 10) - 1;
+        loadAllData();
+        refreshAllViews();
+    });
+
+    function formatDateStr(date) {
+        let y = date.getFullYear();
+        let m = String(date.getMonth() + 1).padStart(2, '0');
+        let d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+    }
+
+    function switchTab(tabName) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+
+        document.getElementById(tabName + 'Tab').classList.add('active');
+        let navBtn = document.querySelector(`.nav-item[data-tab="${tabName}"]`);
+        if (navBtn) navBtn.classList.add('active');
+
+        if (tabName === 'overview') {
+            refreshAllViews();
+        } else if (tabName === 'worry') {
+            renderWorryList();
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function selectSingleChip(btn, inputId, isWarning) {
+        let container = btn.parentElement;
+        let inputEl = document.getElementById(inputId);
+        let val = btn.innerText.trim();
+
+        if (inputEl.value === val) {
+            inputEl.value = '';
+            btn.classList.remove('selected', 'selected-warn');
+        } else {
+            container.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('selected', 'selected-warn'));
+            btn.classList.add(isWarning ? 'selected-warn' : 'selected');
+            inputEl.value = val;
+        }
+        saveAllData();
+    }
+
+    function toggleMultiChip(btn, inputId) {
+        btn.classList.toggle('selected');
+        let container = btn.parentElement;
+        let selectedVals = [];
+        container.querySelectorAll('.chip-btn.selected').forEach(b => selectedVals.push(b.innerText.trim()));
+        document.getElementById(inputId).value = selectedVals.join(', ');
+        saveAllData();
+    }
+
+    function selectMood(mood, btn) {
+        let inputEl = document.getElementById('selectedMood');
+        if (inputEl.value === mood) {
+            inputEl.value = '';
+            btn.classList.remove('selected');
+        } else {
+            document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            inputEl.value = mood;
+        }
+        saveAllData();
+    }
+
+    function saveAllData() {
+        let raw = localStorage.getItem(`journal_${currentDate}`);
+        let existing = raw ? JSON.parse(raw) : {};
+
+        let data = {
+            ...existing,
+            mood: document.getElementById('selectedMood').value,
+            dreamMood: document.getElementById('dreamMood').value,
+            dreamNote: document.getElementById('dreamNote').value,
+            weight: document.getElementById('weight').value,
+            sleepHours: document.getElementById('sleepHours').value,
+            waist: document.getElementById('waist').value,
+            hip: document.getElementById('hip').value,
+            eventNote: document.getElementById('eventNote').value,
+            pet: {
+                cat: {
+                    foodType: document.getElementById('catFoodType').value,
+                    appetite: document.getElementById('catAppetite').value,
+                    foodAmount: document.getElementById('catFoodAmount').value,
+                    poop: document.getElementById('catPoop').value,
+                    pee: document.getElementById('catPee').value,
+                    note: document.getElementById('catNote').value
+                },
+                dog: {
+                    foodType: document.getElementById('dogFoodType').value,
+                    appetite: document.getElementById('dogAppetite').value,
+                    foodAmount: document.getElementById('dogFoodAmount').value,
+                    poop: document.getElementById('dogPoop').value,
+                    pee: document.getElementById('dogPee').value,
+                    note: document.getElementById('dogNote').value
+                }
+            }
+        };
+        localStorage.setItem(`journal_${currentDate}`, JSON.stringify(data));
+        refreshAllViews();
+    }
+
+    function restoreChipState(groupId, inputId, valueStr, isMulti) {
+        let inputEl = document.getElementById(inputId);
+        let groupEl = document.getElementById(groupId);
+        inputEl.value = valueStr || '';
+        let vals = isMulti ? (valueStr ? valueStr.split(', ') : []) : [valueStr];
+
+        groupEl.querySelectorAll('.chip-btn').forEach(btn => {
+            btn.classList.remove('selected', 'selected-warn');
+            let txt = btn.innerText.trim();
+            if (vals.includes(txt) && txt !== '') {
+                let isWarn = btn.getAttribute('onclick') && btn.getAttribute('onclick').includes('true');
+                btn.classList.add(isWarn ? 'selected-warn' : 'selected');
+            }
+        });
+    }
+
+    function loadAllData() {
+        let raw = localStorage.getItem(`journal_${currentDate}`);
+        let data = raw ? JSON.parse(raw) : {};
+
+        let mood = data.mood || '';
+        document.getElementById('selectedMood').value = mood;
+        document.querySelectorAll('.mood-btn').forEach(btn => {
+            if (mood && btn.innerText.includes(mood)) btn.classList.add('selected');
+            else btn.classList.remove('selected');
+        });
+
+        restoreChipState('dreamMoodGroup', 'dreamMood', data.dreamMood || '', false);
+        document.getElementById('dreamNote').value = data.dreamNote || '';
+
+        document.getElementById('weight').value = data.weight || '';
+        document.getElementById('sleepHours').value = data.sleepHours || '';
+        document.getElementById('waist').value = data.waist || '';
+        document.getElementById('hip').value = data.hip || '';
+        document.getElementById('eventNote').value = data.eventNote || '';
+
+        let cat = (data.pet && data.pet.cat) ? data.pet.cat : {};
+        restoreChipState('catFoodTypeGroup', 'catFoodType', cat.foodType || '', true);
+        restoreChipState('catAppetiteGroup', 'catAppetite', cat.appetite || '', false);
+        document.getElementById('catFoodAmount').value = cat.foodAmount || '';
+        restoreChipState('catPoopGroup', 'catPoop', cat.poop || '', false);
+        restoreChipState('catPeeGroup', 'catPee', cat.pee || '', false);
+        document.getElementById('catNote').value = cat.note || '';
+
+        let dog = (data.pet && data.pet.dog) ? data.pet.dog : {};
+        restoreChipState('dogFoodTypeGroup', 'dogFoodType', dog.foodType || '', true);
+        restoreChipState('dogAppetiteGroup', 'dogAppetite', dog.appetite || '', false);
+        document.getElementById('dogFoodAmount').value = dog.foodAmount || '';
+        restoreChipState('dogPoopGroup', 'dogPoop', dog.poop || '', false);
+        restoreChipState('dogPeeGroup', 'dogPee', dog.pee || '', false);
+        document.getElementById('dogNote').value = dog.note || '';
+    }
+
+    // ==================== 焦慮事件條列邏輯（無倒數提醒） ====================
+    function getWorryList() {
+        let raw = localStorage.getItem('worry_list');
+        return raw ? JSON.parse(raw) : [];
+    }
+
+    function saveWorryList(list) {
+        localStorage.setItem('worry_list', JSON.stringify(list));
+        renderWorryList();
+        renderOverviewWorry();
+    }
+
+    function addWorryItem() {
+        let title = document.getElementById('worryTitle').value.trim();
+        let targetDate = document.getElementById('worryDate').value;
+        let note = document.getElementById('worryNote').value.trim();
+
+        if (!title || !targetDate) {
+            alert('請填寫焦慮的事情與目標日期喔！');
+            return;
+        }
+
+        let list = getWorryList();
+        list.push({
+            id: Date.now().toString(),
+            title: title,
+            targetDate: targetDate,
+            note: note,
+            completed: false
+        });
+
+        document.getElementById('worryTitle').value = '';
+        document.getElementById('worryNote').value = '';
+        saveWorryList(list);
+    }
+
+    function toggleWorryDone(id) {
+        let list = getWorryList();
+        let item = list.find(i => i.id === id);
+        if (item) {
+            item.completed = !item.completed;
+            saveWorryList(list);
+        }
+    }
+
+    function deleteWorryItem(id) {
+        if (!confirm('確定要刪除這筆紀錄嗎？')) return;
+        let list = getWorryList().filter(i => i.id !== id);
+        saveWorryList(list);
+    }
+
+    function renderWorryList() {
+        let container = document.getElementById('worryListContainer');
+        let showCompleted = document.getElementById('showCompletedWorry').checked;
+        let list = getWorryList().sort((a, b) => a.targetDate.localeCompare(b.targetDate));
+
+        if (!showCompleted) {
+            list = list.filter(i => !i.completed);
+        }
+
+        if (list.length === 0) {
+            container.innerHTML = `<div style="font-size:0.85rem; color:var(--text-light); text-align:center; padding:12px 0;">目前沒有紀錄中的焦慮事件 🌿</div>`;
+            return;
+        }
+
+        container.innerHTML = list.map(item => {
+            let cardClass = item.completed ? 'worry-item done' : 'worry-item';
+            return `
+                <div class="${cardClass}">
+                    <div style="flex:1;">
+                        <span class="date-tag">📅 ${item.targetDate}</span>
+                        <div style="font-weight:600; font-size:0.95rem; margin-bottom:2px;">${item.title}</div>
+                        ${item.note ? `<div style="font-size:0.82rem; color:var(--text-light); margin-top:4px;">備註：${item.note}</div>` : ''}
+                    </div>
+                    <div style="display:flex; flex-direction:column; gap:6px;">
+                        <button class="btn" style="padding:4px 8px; font-size:0.75rem;" onclick="toggleWorryDone('${item.id}')">${item.completed ? '復原' : '完成'}</button>
+                        <button class="btn" style="padding:4px 8px; font-size:0.75rem; background:#FFF5F5; color:var(--danger);" onclick="deleteWorryItem('${item.id}')">刪除</button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    // ==================== 總覽渲染 ====================
+    function refreshAllViews() {
+        renderOverviewPet();
+        renderOverviewBody();
+        renderOverviewWorry();
+        renderCalendar();
+    }
+
+    function renderOverviewWorry() {
+        let box = document.getElementById('overviewWorryBox');
+        let list = getWorryList()
+            .filter(item => !item.completed)
+            .sort((a, b) => a.targetDate.localeCompare(b.targetDate));
+
+        if (list.length === 0) {
+            box.innerHTML = `<div style="font-size:0.85rem; color:var(--text-light);">目前沒有暫存的焦慮事項。</div>`;
+            return;
+        }
+
+        box.innerHTML = list.map(item => `
+            <div class="overview-worry-row">
+                <span style="font-weight:500; color:var(--text);">${item.title}</span>
+                <span style="font-size:0.78rem; color:var(--primary); white-space:nowrap;">${item.targetDate}</span>
+            </div>
+        `).join('');
+    }
+
+    function renderOverviewPet() {
+        let raw = localStorage.getItem(`journal_${currentDate}`);
+        let data = raw ? JSON.parse(raw) : {};
+        let cat = (data.pet && data.pet.cat) ? data.pet.cat : {};
+        let dog = (data.pet && data.pet.dog) ? data.pet.dog : {};
+
+        let catHasData = cat.appetite || cat.poop || cat.pee || cat.foodAmount;
+        let dogHasData = dog.appetite || dog.poop || dog.pee || dog.foodAmount;
+
+        let jumpBtn = document.getElementById('petJumpBtn');
+        jumpBtn.innerText = (!catHasData || !dogHasData) ? '去補記 ➔' : '填寫／修改 ➔';
+
+        let catSummary = catHasData
+            ? `${cat.appetite || '未記進食'} · 便:${cat.poop || '-'} · 尿:${cat.pee || '-'}`
+            : '<span style="color:var(--text-light);">今日尚未記錄</span>';
+
+        let dogSummary = dogHasData
+            ? `${dog.appetite || '未記進食'} · 便:${dog.poop || '-'} · 尿:${dog.pee || '-'}`
+            : '<span style="color:var(--text-light);">今日尚未記錄</span>';
+
+        document.getElementById('overviewPetBox').innerHTML = `
+            <div class="pet-overview-row">
+                <strong>🐱 丸子</strong>
+                <span>${catSummary}</span>
+            </div>
+            <div class="pet-overview-row" style="margin-bottom:0;">
+                <strong>🐶 狗狗</strong>
+                <span>${dogSummary}</span>
+            </div>
+        `;
+    }
+
+    function renderOverviewBody() {
+        let raw = localStorage.getItem(`journal_${currentDate}`);
+        let d = raw ? JSON.parse(raw) : {};
+        let box = document.getElementById('overviewBodyBox');
+
+        let hasAny = d.mood || d.sleepHours || d.weight || d.eventNote || d.dreamNote || d.dreamMood;
+        if (!hasAny) {
+            box.innerHTML = `<span style="color:var(--text-light);">${currentDate} 尚未記錄身心或夢境。</span>`;
+            return;
+        }
+
+        let lines = [];
+        lines.push(`心情：${d.mood || '未選'} ｜ 睡眠：${d.sleepHours ? d.sleepHours + ' hr' : '未記'}${d.weight ? ' ｜ 體重：' + d.weight + ' kg' : ''}`);
+        if (d.dreamMood || d.dreamNote) {
+            lines.push(`🌙 夢境：${d.dreamMood ? '[' + d.dreamMood + '] ' : ''}${d.dreamNote || '有記錄感受'}`);
+        }
+        if (d.eventNote) {
+            lines.push(`📝 備註：${d.eventNote}`);
+        }
+        box.innerHTML = lines.join('<br>');
+    }
+
+    // ==================== 月曆渲染 ====================
+    function changeMonth(direction) {
+        currentViewMonth += direction;
+        if (currentViewMonth > 11) {
+            currentViewMonth = 0;
+            currentViewYear++;
+        } else if (currentViewMonth < 0) {
+            currentViewMonth = 11;
+            currentViewYear--;
+        }
+        renderCalendar();
+    }
+
+    function renderCalendar() {
+        document.getElementById('calendarMonthTitle').innerText = `${currentViewYear}年 ${currentViewMonth + 1}月`;
+        let gridEl = document.getElementById('calendarGrid');
+        gridEl.innerHTML = '';
+
+        ['日', '一', '二', '三', '四', '五', '六'].forEach(w => {
+            let div = document.createElement('div');
+            div.className = 'calendar-weekday';
+            div.innerText = w;
+            gridEl.appendChild(div);
+        });
+
+        let firstDayIndex = new Date(currentViewYear, currentViewMonth, 1).getDay();
+        let totalDays = new Date(currentViewYear, currentViewMonth + 1, 0).getDate();
+
+        for (let i = 0; i < firstDayIndex; i++) {
+            gridEl.appendChild(document.createElement('div'));
+        }
+
+        for (let day = 1; day <= totalDays; day++) {
+            let dayDiv = document.createElement('div');
+            dayDiv.className = 'calendar-day';
+            let mStr = String(currentViewMonth + 1).padStart(2, '0');
+            let dStr = String(day).padStart(2, '0');
+            let dateStr = `${currentViewYear}-${mStr}-${dStr}`;
+
+            if (dateStr === currentDate) dayDiv.classList.add('active-day');
+
+            let raw = localStorage.getItem(`journal_${dateStr}`);
+            let indicators = '';
+            if (raw) {
+                let d = JSON.parse(raw);
+                if (d.mood) indicators += d.mood;
+                if (d.dreamNote || d.dreamMood) indicators += '🌙';
+                if (d.pet && ((d.pet.cat && (d.pet.cat.appetite || d.pet.cat.poop)) || (d.pet.dog && (d.pet.dog.appetite || d.pet.dog.poop)))) {
+                    indicators += '🐾';
+                }
+            }
+
+            dayDiv.innerHTML = `
+                <div class="day-num">${day}</div>
+                <div class="day-indicators">${indicators}</div>
+            `;
+
+            dayDiv.onclick = () => {
+                currentDate = dateStr;
+                document.getElementById('currentDate').value = currentDate;
+                loadAllData();
+                refreshAllViews();
+            };
+
+            gridEl.appendChild(dayDiv);
+        }
+    }
+
+    // ==================== JSON 備份與還原 ====================
+    function exportData() {
+        let backupObj = {};
+        for (let i = 0; i < localStorage.length; i++) {
+            let key = localStorage.key(i);
+            if (key.startsWith('journal_') || key === 'worry_list') {
+                backupObj[key] = localStorage.getItem(key);
+            }
+        }
+        let dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(backupObj));
+        let downloadAnchor = document.createElement('a');
+        downloadAnchor.setAttribute("href", dataStr);
+        downloadAnchor.setAttribute("download", `calm_life_backup_${new Date().toISOString().slice(0,10)}.json`);
+        document.body.appendChild(downloadAnchor);
+        downloadAnchor.click();
+        downloadAnchor.remove();
+    }
+
+    function importData(event) {
+        let file = event.target.files[0];
+        if (!file) return;
+        let reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                let backupObj = JSON.parse(e.target.result);
+                Object.keys(backupObj).forEach(key => {
+                    localStorage.setItem(key, backupObj[key]);
+                });
+                alert('資料還原成功！網頁即將重新整理。');
+                location.reload();
+            } catch (err) {
+                alert('檔案格式錯誤，還原失敗！');
+            }
+        };
+        reader.readAsText(file);
+    }
+
+    // 初始化
+    loadAllData();
+    refreshAllViews();
+</script>
+
+</body>
+</html>
+        .header {
+            background: var(--card-bg);
+            padding: 14px 16px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 1.05rem;
+            color: var(--primary);
+        }
+
+        .date-picker {
+            font-size: 0.9rem;
+            padding: 4px 8px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: #fff;
+        }
+
+        .nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--card-bg);
+            display: flex;
+            border-top: 1px solid var(--border);
+            z-index: 100;
+            box-shadow: 0 -2px 6px rgba(0,0,0,0.03);
+        }
+
+        .nav-item {
+            flex: 1;
+            padding: 10px 0;
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--text-light);
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+            font-weight: bold;
+            border-top: 2px solid var(--primary);
+        }
+
+        .container {
+            padding: 16px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            border: 1px solid var(--border);
+        }
+
+        .card-title {
+            font-size: 0.98rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .jump-btn {
+            font-size: 0.78rem;
+            color: var(--primary);
+            background: var(--primary-light);
+            border: none;
+            padding: 4px 10px;
+            border-radius: 14px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn {
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: none;
+            background: var(--primary-light);
+            color: var(--primary);
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.88rem;
+        }
+
+        .btn:active {
+            opacity: 0.8;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            width: 100%;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-bottom: 4px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.95rem;
+            background: #fff;
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            height: 72px;
+        }
+
         /* 選擇按鈕群組（心情、貓狗、夢境感受） */
         .chip-group {
             display: flex;
